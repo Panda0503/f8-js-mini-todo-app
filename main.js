@@ -4,7 +4,7 @@ const taskList = document.querySelector("#task-list");
 const todoForm = document.querySelector("#todo-form");
 const todoInput = document.querySelector("#todo-input");
 
-taskList.onclick = function (e) {
+function handleTaskActions(e) {
     const taskItem = e.target.closest(".task-item");
     const taskIndex = taskItem.getAttribute("task-index");
     const task = tasks[taskIndex];
@@ -12,36 +12,34 @@ taskList.onclick = function (e) {
     if (e.target.closest(".edit")) {
         const newTitle = prompt("Enter the new task title:", task.title);
         task.title = newTitle;
-        render();
+        renderTask();
     } else if (e.target.closest(".done")) {
+        task.completed = !task.completed;
+        renderTask();
     } else if (e.target.closest(".delete")) {
+        if (confirm("Are you sure you want to delete this task?")) {
+            tasks.splice(taskIndex, 1);
+            renderTask();
+        }
     }
-};
+}
 
-todoForm.onsubmit = function (e) {
+function addTask(e) {
     e.preventDefault();
-
     const value = todoInput.value.trim();
-
     if (!value) {
         return alert("Please write something!");
     }
-
     const newTask = {
         title: value,
         completed: false,
     };
-
     tasks.push(newTask);
-
-    //re-render
-    render();
-
-    // clear input
+    renderTask();
     todoInput.value = "";
-};
+}
 
-function render() {
+function renderTask() {
     const html = tasks
         .map(
             (task, index) => `
@@ -59,4 +57,7 @@ function render() {
 
     taskList.innerHTML = html;
 }
-render();
+
+renderTask();
+todoForm.addEventListener("submit", addTask);
+taskList.addEventListener("click", handleTaskActions);
