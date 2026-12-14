@@ -21,6 +21,14 @@ function handleTaskActions(e) {
             return;
         }
 
+        const isDuplicate = tasks.some(
+            (task, index) => task.title.toLowerCase() === newTitle.toLowerCase() && taskIndex !== index,
+        );
+        if (isDuplicate) {
+            alert("Task with this title already exist!\nPlease use a different task title!");
+            return;
+        }
+
         task.title = newTitle;
         renderTask();
         return;
@@ -44,6 +52,13 @@ function addTask(e) {
     e.preventDefault();
     const value = todoInput.value.trim();
     if (!value) return alert("Please write something!");
+
+    const isDuplicate = tasks.some((task) => task.title.toLowerCase() === value.toLowerCase());
+    if (isDuplicate) {
+        alert("Task with this title already exist!\nPlease use a different task title!");
+        return;
+    }
+
     const newTask = {
         title: value,
         completed: false,
