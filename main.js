@@ -10,13 +10,29 @@ function handleTaskActions(e) {
     const task = tasks[taskIndex];
 
     if (e.target.closest(".edit")) {
-        const newTitle = prompt("Enter the new task title:", task.title);
+        let newTitle = prompt("Enter the new task title:", task.title);
+
+        if (newTitle === null) return;
+
+        newTitle = newTitle.trim();
+
+        if (!newTitle) {
+            alert("Task title can't be empty!");
+            return;
+        }
+
         task.title = newTitle;
         renderTask();
-    } else if (e.target.closest(".done")) {
+        return;
+    }
+
+    if (e.target.closest(".done")) {
         task.completed = !task.completed;
         renderTask();
-    } else if (e.target.closest(".delete")) {
+        return;
+    }
+
+    if (e.target.closest(".delete")) {
         if (confirm("Are you sure you want to delete this task?")) {
             tasks.splice(taskIndex, 1);
             renderTask();
@@ -27,9 +43,7 @@ function handleTaskActions(e) {
 function addTask(e) {
     e.preventDefault();
     const value = todoInput.value.trim();
-    if (!value) {
-        return alert("Please write something!");
-    }
+    if (!value) return alert("Please write something!");
     const newTask = {
         title: value,
         completed: false,
