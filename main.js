@@ -1,4 +1,4 @@
-const tasks = [];
+const tasks = JSON.parse(localStorage.getItem("tasks")) ?? [];
 
 const taskList = document.querySelector("#task-list");
 const todoForm = document.querySelector("#todo-form");
@@ -9,6 +9,10 @@ function isDuplicateTask(newTitle, excludeIndex = -1) {
         (task, index) => task.title.toLowerCase() === newTitle.toLowerCase() && excludeIndex !== index,
     );
     return isDuplicate;
+}
+
+function saveTask() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
 }
 
 function handleTaskActions(e) {
@@ -35,12 +39,14 @@ function handleTaskActions(e) {
 
         task.title = newTitle;
         renderTask();
+        saveTask();
         return;
     }
 
     if (e.target.closest(".done")) {
         task.completed = !task.completed;
         renderTask();
+        saveTask();
         return;
     }
 
@@ -48,6 +54,7 @@ function handleTaskActions(e) {
         if (confirm("Are you sure you want to delete this task?")) {
             tasks.splice(taskIndex, 1);
             renderTask();
+            saveTask();
         }
     }
 }
@@ -68,6 +75,7 @@ function addTask(e) {
     };
     tasks.push(newTask);
     renderTask();
+    saveTask();
     todoInput.value = "";
 }
 
